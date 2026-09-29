@@ -1,0 +1,21 @@
+package mx.edu.itshuauchinango.javatestlab.strategy;
+
+import mx.edu.itshuauchinango.javatestlab.config.AppProperties;
+import mx.edu.itshuauchinango.javatestlab.sandbox.DockerSandboxExecutor;
+import mx.edu.itshuauchinango.javatestlab.sandbox.MavenProjectScaffolder;
+import mx.edu.itshuauchinango.javatestlab.web.dto.TestType;
+import org.springframework.stereotype.Component;
+
+/** Prueba sistemáticamente pasar null en cada parámetro de tipo referencia. */
+@Component
+public class NulabilidadTestStrategy extends AbstractMavenTestStrategy {
+
+    public NulabilidadTestStrategy(MavenProjectScaffolder scaffolder, DockerSandboxExecutor executor, AppProperties appProperties) {
+        super(scaffolder, executor, appProperties);
+    }
+
+    @Override
+    public TestType getType() {
+        return TestType.NULABILIDAD;
+    }
+}

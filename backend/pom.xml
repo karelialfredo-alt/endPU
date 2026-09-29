@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.4</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>mx.edu.itshuauchinango</groupId>
+    <artifactId>java-test-lab-backend</artifactId>
+    <version>0.1.0</version>
+    <name>java-test-lab-backend</name>
+    <description>Backend de Java Test Lab: recibe fragmentos de codigo Java, genera pruebas
+        JUnit con Gemini (Google) y las ejecuta de forma aislada en Docker, devolviendo un informe real.</description>
+
+    <properties>
+        <java.version>21</java.version>
+        <!-- Se fuerza una versión de Mockito/Byte Buddy más nueva que la que trae
+             spring-boot-starter-parent 3.3.4, para poder ejecutar las pruebas en JDKs
+             recientes (ej. JDK 24/25) cuyo bytecode Byte Buddy aún no reconocía en
+             versiones anteriores. El proyecto sigue compilando para Java 21 (ver arriba). -->
+        <mockito.version>5.24.0</mockito.version>
+        <byte-buddy.version>1.18.14</byte-buddy.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>java-test-lab-backend</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

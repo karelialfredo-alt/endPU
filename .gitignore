@@ -1,0 +1,24 @@
+# --- Backend (Maven / Java) ---
+backend/target/
+*.class
+*.jar
+
+# --- Frontend (Node / Vite) ---
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# --- Ejecuciones aisladas (proyectos Maven temporales generados en tiempo de ejecución) ---
+**/sandbox-runs/
+
+# --- Variables de entorno (nunca versionar claves) ---
+.env
+backend/.env
+frontend/.env
+
+# --- IDE / SO ---
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

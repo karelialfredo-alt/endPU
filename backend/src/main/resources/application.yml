@@ -1,0 +1,47 @@
+# Configuración de Java Test Lab (backend).
+# Todos los valores pueden sobreescribirse con variables de entorno del mismo nombre
+# (en MAYÚSCULAS y con "_" en vez de ".", como es habitual en Spring Boot).
+
+server:
+  port: 8080
+
+spring:
+  application:
+    name: java-test-lab-backend
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 2MB
+
+# Propiedades propias de la aplicación (ver config.AppProperties).
+app:
+  cors:
+    allowed-origin: ${FRONTEND_ORIGIN:http://localhost:5173}
+
+  gemini:
+    api-key: ${GEMINI_API_KEY:}
+    model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+    base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com}
+    timeout-seconds: ${GEMINI_TIMEOUT_SECONDS:60}
+
+  sandbox:
+    docker-image: ${SANDBOX_DOCKER_IMAGE:java-test-lab-sandbox:latest}
+    memory-limit: ${SANDBOX_MEMORY_LIMIT:512m}
+    # Directorio base donde se crean los proyectos Maven temporales por ejecución.
+    work-dir: ${SANDBOX_WORK_DIR:${java.io.tmpdir}/java-test-lab-runs}
+
+  timeouts:
+    # Tiempo límite por defecto para la mayoría de los tipos de prueba.
+    default-seconds: ${DEFAULT_TIMEOUT_SECONDS:30}
+    # Tiempo límite específico para Mutation Test (PIT), normalmente mucho más lento.
+    mutation-seconds: ${MUTATION_TIMEOUT_SECONDS:180}
+
+  thresholds:
+    # Caja blanca: porcentaje mínimo de cobertura de RAMAS exigido por JaCoCo.
+    branch-coverage-percent: ${BRANCH_COVERAGE_THRESHOLD:80}
+    # Mutation test: porcentaje mínimo de "mutation score" exigido por PIT.
+    mutation-score-percent: ${MUTATION_SCORE_THRESHOLD:70}
+
+logging:
+  level:
+    mx.edu.itshuauchinango.javatestlab: INFO

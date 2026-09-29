@@ -1,0 +1,200 @@
+:root {
+  color-scheme: light;
+  --color-fondo: #f5f6f8;
+  --color-texto: #1f2430;
+  --color-borde: #d7dbe2;
+  --color-primario: #2b5fd9;
+  --color-primario-hover: #1e4bb8;
+  --color-ok: #1a7f37;
+  --color-fallo: #c53030;
+  --color-error: #b7791f;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+}
+
+.app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+
+.app__header h1 {
+  margin-bottom: 4px;
+}
+
+.app__header p {
+  color: #555;
+  margin-top: 0;
+}
+
+.app__editor-section {
+  margin: 24px 0;
+}
+
+.code-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.code-editor__textarea {
+  width: 100%;
+  min-height: 320px;
+  font-family: "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 12px;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  resize: vertical;
+  background: #fff;
+}
+
+.clipboard-button button {
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--color-borde);
+  background: #fff;
+  cursor: pointer;
+}
+
+.clipboard-button__error {
+  color: var(--color-error);
+  font-size: 13px;
+}
+
+.test-type-selector {
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px 0;
+}
+
+.test-type-selector__todas {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.test-type-selector__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.test-type-selector__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--color-borde);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.test-type-selector__item small {
+  display: block;
+  color: #666;
+  font-weight: 400;
+}
+
+.run-tests-button {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--color-primario);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin: 16px 0;
+}
+
+.run-tests-button:hover:not(:disabled) {
+  background: var(--color-primario-hover);
+}
+
+.run-tests-button:disabled {
+  background: #9aa5b5;
+  cursor: not-allowed;
+}
+
+.app__error {
+  color: var(--color-fallo);
+  font-weight: 600;
+}
+
+.app__loading-note {
+  color: #555;
+  font-size: 14px;
+  text-align: center;
+  margin-top: -8px;
+}
+
+.report-panel {
+  margin-top: 24px;
+}
+
+.report-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+.report-panel th,
+.report-panel td {
+  border: 1px solid var(--color-borde);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.report-panel__row--ok td:nth-child(2) {
+  color: var(--color-ok);
+  font-weight: 600;
+}
+
+.report-panel__row--failed td:nth-child(2) {
+  color: var(--color-fallo);
+  font-weight: 600;
+}
+
+.report-panel__row--error td:nth-child(2) {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.export-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.export-buttons button {
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--color-borde);
+  background: #fff;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .test-type-selector__grid {
+    grid-template-columns: 1fr;
+  }
+}

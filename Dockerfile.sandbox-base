@@ -1,0 +1,28 @@
+# Imagen base usada por el backend para ejecutar, de forma aislada, el código del usuario
+# y las pruebas generadas (ver DockerSandboxExecutor). Trae Maven + JDK 21 y el repositorio
+# local (.m2) precargado con JUnit 5, JaCoCo y PIT, de modo que cada ejecución pueda correr
+# en modo offline (-o) y con --network none, sin necesitar acceso a internet.
+#
+# El precargado se hace corriendo un build REAL (con red, en tiempo de construcción de esta
+# imagen) contra una clase de prueba trivial (docker/sandbox-warmup/), con los MISMOS goals
+# de Maven que usa DockerSandboxExecutor en tiempo de ejecución. Se eligió este enfoque en
+# vez de "dependency:go-offline" porque ese goal no alcanza a resolver todo lo que Surefire,
+# JaCoCo y PIT terminan necesitando en la práctica (proveedores auto-detectados, plugins de
+# reporte, etc.) — correr los goals reales es lo único que garantiza tener exactamente lo
+# necesario.
+#
+# Build (desde la raíz del repositorio, para que el contexto incluya backend/ y docker/):
+#   docker build -f Dockerfile.sandbox-base -t java-test-lab-sandbox:latest .
+
+FROM maven:3.9.9-eclipse-temurin-21
+
+COPY backend/src/main/resources/templates/pom-template.xml /tmp/warmup/pom.xml
+COPY docker/sandbox-warmup/Warmup.java /tmp/warmup/src/main/java/sandbox/Warmup.java
+COPY docker/sandbox-warmup/WarmupTest.java /tmp/warmup/src/test/java/sandbox/WarmupTest.java
+
+WORKDIR /tmp/warmup
+RUN mvn -q -B test jacoco:report \
+    && mvn -q -B test-compile org.pitest:pitest-maven:mutationCoverage \
+    && rm -rf /tmp/warmup
+
+WORKDIR /workspace
