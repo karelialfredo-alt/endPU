@@ -169,6 +169,10 @@ cd frontend && npm test     # Vitest: App y componentes principales
 Más detalle sobre decisiones de diseño y cómo se verificó con Gemini y Docker reales en
 [docs/NOTAS-TECNICAS.md](docs/NOTAS-TECNICAS.md).
 
+Para instalarlo con Claude Code en otra máquina, clona el repositorio, abre Claude Code en la
+carpeta y pídele «instala y corre el proyecto»: lee [CLAUDE.md](CLAUDE.md), que trae los pasos
+con su verificación y los problemas conocidos.
+
 ## Estructura
 
 ```
