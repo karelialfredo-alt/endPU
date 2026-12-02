@@ -190,7 +190,7 @@ class TestOrchestrationServiceTest {
         List<TestResultResponse> informe = servicio(List.of(positiva, limite))
                 .run("public class Foo {}", List.of("LIMITE", "POSITIVA"));
 
-        assertThat(informe).extracting(TestResultResponse::type).containsExactly("LIMITE", "POSITIVA");
+        assertThat(informe).extracting(TestResultResponse::type).containsExactly("LIMITE", "POSITIVA"); 
         assertThat(informe.get(0).status()).isEqualTo("FAILED");
         assertThat(informe.get(1).status()).isEqualTo("OK");
     }

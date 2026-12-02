@@ -41,8 +41,8 @@ public class TestOrchestrationService {
     private final Map<TestType, TestStrategy> strategiesPorTipo;
 
     public TestOrchestrationService(JavaCompilationService compilationService,
-                                     TestGeneratorClient generatorClient,
-                                     List<TestStrategy> strategies) {
+        TestGeneratorClient generatorClient,
+        List<TestStrategy> strategies) {
         this.compilationService = compilationService;
         this.generatorClient = generatorClient;
         this.strategiesPorTipo = new EnumMap<>(TestType.class);

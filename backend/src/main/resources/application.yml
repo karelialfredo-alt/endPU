@@ -22,7 +22,7 @@ app:
     api-key: ${GEMINI_API_KEY:}
     model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
     base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com}
-    timeout-seconds: ${GEMINI_TIMEOUT_SECONDS:60}
+    timeout-seconds: ${GEMINI_TIMEOUT_SECONDS:90}
 
   sandbox:
     docker-image: ${SANDBOX_DOCKER_IMAGE:java-test-lab-sandbox:latest}

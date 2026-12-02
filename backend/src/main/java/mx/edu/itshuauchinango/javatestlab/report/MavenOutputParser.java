@@ -80,10 +80,18 @@ public final class MavenOutputParser {
 
     /** Junta las primeras líneas "[ERROR]" de la salida de Maven, útil cuando ni siquiera
      *  hubo resumen de Surefire (falló la compilación del código o de la prueba generada). */
+   
+/** Junta las primeras líneas "[ERROR]" de la salida de Maven, útil cuando ni siquiera
+     *  hubo resumen de Surefire (falló la compilación del código o de la prueba generada).
+     *  Si no hay líneas con "[ERROR]", devuelve un extracto del final de la salida. */
     public static String extractCompileErrors(String mavenOutput) {
+        if (mavenOutput == null || mavenOutput.isBlank()) {
+            return "El proceso no devolvió salida de consola.";
+        }
+
         StringBuilder sb = new StringBuilder();
         int contadas = 0;
-        for (String linea : mavenOutput.split("\n")) {
+        for (String linea : mavenOutput.split("\\R")) {
             if (linea.startsWith("[ERROR]")) {
                 sb.append(linea.trim()).append(' ');
                 contadas++;
@@ -93,6 +101,15 @@ public final class MavenOutputParser {
             }
         }
         String resultado = sb.toString().trim();
-        return resultado.isBlank() ? "No se pudo determinar el motivo exacto; revisa los logs del backend." : resultado;
+        if (!resultado.isBlank()) {
+            return resultado;
+        }
+
+        String cola = mavenOutput.trim();
+        int maxChars = 600;
+        if (cola.length() > maxChars) {
+            cola = "..." + cola.substring(cola.length() - maxChars);
+        }
+        return cola.replaceAll("\\s+", " ");
     }
 }
