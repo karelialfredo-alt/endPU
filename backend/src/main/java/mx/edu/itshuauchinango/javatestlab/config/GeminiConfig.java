@@ -21,7 +21,7 @@ public class GeminiConfig {
     @Bean
     public RestClient geminiRestClient(AppProperties appProperties) {
         var httpClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(10))
+                .connectTimeout(Duration.ofSeconds(30))
                 .build();
         var requestFactory = new JdkClientHttpRequestFactory(httpClient);
         requestFactory.setReadTimeout(appProperties.gemini().timeout());
@@ -37,7 +37,6 @@ public class GeminiConfig {
         return RestClient.builder()
                 .baseUrl(appProperties.gemini().baseUrl())
                 .requestFactory(requestFactory)
-                .defaultHeader("x-goog-api-key", apiKey)
                 .defaultHeader("Content-Type", "application/json")
                 .build();
     }
