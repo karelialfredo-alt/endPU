@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manual de usuario - TestTec</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0D1117;
+      --bg-deep: #010409;
+      --surface: #161B22;
+      --surface-2: #1C2128;
+      --border: #30363D;
+      --text: #E6EDF3;
+      --text-2: #8B949E;
+      --blue: #2F81F7;
+      --blue-soft: rgba(47, 129, 247, 0.12);
+      --green: #3FB950;
+      --green-soft: rgba(63, 185, 80, 0.10);
+      --red: #F85149;
+      --red-soft: rgba(248, 81, 73, 0.10);
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: ui-monospace, "Fira Code", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 3px;
+    }
+
+    .layout {
+      display: flex;
+      gap: 48px;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navegación lateral */
+    nav {
+      position: sticky;
+      top: 0;
+      align-self: flex-start;
+      width: 230px;
+      flex-shrink: 0;
+      padding: 40px 0;
+    }
+    nav a.tema {
+      display: block;
+      padding: 6px 12px;
+      margin-left: -12px;
+      border-radius: 8px;
+      color: var(--text-2);
+      text-decoration: none;
+      font-size: 14px;
+    }
+    nav a.tema:hover { color: var(--text); background: var(--surface); }
+
+    /* Botón azul igual al de "Exportar a PDF" de la app */
+    nav a.volver {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+
+      margin: 0 0 20px;
+      padding: 8px 14px;
+
+      color: #FFFFFF;
+      background: #3B82F6;
+
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.30);
+
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.2;
+
+      transition: background .16s ease,
+                  transform .16s ease,
+                  box-shadow .16s ease;
+    }
+    nav a.volver:hover {
+      color: #FFFFFF;
+      background: #4F8FF7;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.42);
+    }
+    nav a.volver:active { transform: translateY(0); }
+
+    /* Contenido */
+    main {
+      flex: 1;
+      min-width: 0;
+      max-width: 720px;
+      padding: 40px 0 96px;
+    }
+    h1 { margin: 0 0 8px; font-size: 32px; letter-spacing: -0.6px; }
+    .intro { margin: 0 0 40px; color: var(--text-2); }
+
+    section { margin-bottom: 56px; scroll-margin-top: 24px; }
+    h2 { margin: 0 0 14px; font-size: 22px; letter-spacing: -0.3px; }
+    h3 { margin: 28px 0 8px; font-size: 16px; }
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+
+    code {
+      padding: 2px 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 0.88em;
+    }
+    pre {
+      margin: 0 0 14px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    pre code { padding: 0; background: none; border: none; font-size: inherit; }
+
+    .nota {
+      margin: 0 0 14px;
+      padding: 12px 16px;
+      background: var(--blue-soft);
+      border: 1px solid rgba(47, 129, 247, .28);
+      border-radius: 10px;
+    }
+
+    /* Imágenes del manual: solo la laptop, sin caja ni fondo.
+       La portada y todas las figuras usan el mismo estilo. */
+    figure.portada,
+    figure.laptop {
+      margin: 18px 0 26px;
+    }
+    figure.portada { margin: 0 0 48px; }
+
+    figure.portada img,
+    figure.laptop img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    figure.laptop figcaption {
+      margin-top: 10px;
+      padding: 0;
+      font-size: 13px;
+      color: var(--text-2);
+      text-align: center;
+      border: none;
+      background: none;
+    }
+
+    /* Tablas */
+    .tabla { overflow-x: auto; margin: 0 0 14px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: 10px 14px;
+      vertical-align: top;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    th { background: var(--bg-deep); }
+    td { color: var(--text-2); }
+    td:first-child { color: var(--text); white-space: nowrap; font-weight: 600; }
+
+    .ok { color: var(--green); font-weight: 600; }
+    .fallo { color: var(--red); font-weight: 600; }
+
+    /* Preguntas frecuentes */
+    details {
+      margin-bottom: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    summary {
+      padding: 12px 16px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    details[open] summary { border-bottom: 1px solid var(--border); }
+    details p { margin: 0; padding: 12px 16px; color: var(--text-2); }
+
+    @media (max-width: 800px) {
+      .layout { flex-direction: column; gap: 0; }
+      nav { position: static; width: 100%; padding: 24px 0 8px; }
+      nav a.tema { display: inline-block; margin-left: 0; }
+      main { padding-top: 16px; }
+
+      th, td {
+        padding: 8px 10px;
+        font-size: 13.5px;
+      }
+      td:first-child {
+        white-space: normal;
+      }
+      td code {
+        word-break: break-word;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <nav aria-label="Contenido del manual">
+      <a class="tema volver" href="./">Volver</a>
+      <a class="tema" href="#inicio">Primeros pasos</a>
+      <a class="tema" href="#funcion">Compartir una clase</a>
+      <a class="tema" href="#pruebas">Tipos de prueba</a>
+      <a class="tema" href="#informe">Leer el informe</a>
+      <a class="tema" href="#exportar">Exportar resultados</a>
+      <a class="tema" href="#chats">Chats y proyectos</a>
+      <a class="tema" href="#faq">Preguntas frecuentes</a>
+    </nav>
+
+    <main>
+      <h1>Manual de usuario</h1>
+      <p class="intro">Aprende a generar, ejecutar y revisar pruebas unitarias de tu código Java con TestTec.</p>
+
+      <figure class="portada">
+        <img src="./manual-assets/03 - TDP.png" alt="TestTec mostrando los tipos de prueba sugeridos para una clase Java y el botón Ejecutar pruebas">
+      </figure>
+
+      <section id="inicio">
+        <h2>Primeros pasos</h2>
+        <p>TestTec analiza una clase Java completa, te sugiere qué tipos de prueba conviene ejecutar y, cuando confirmas, genera y corre las pruebas por ti. Al final recibes un informe con el resultado de cada una.</p>
+        <p>El flujo completo tiene cuatro pasos:</p>
+        <ol>
+          <li>Pega tu código en el cuadro de texto y envíalo.</li>
+          <li>Revisa los tipos de prueba sugeridos y ajusta la selección.</li>
+          <li>Presiona <code>Ejecutar pruebas</code>.</li>
+          <li>Lee el informe y, si quieres, expórtalo.</li>
+        </ol>
+        <figure class="laptop">
+          <img src="./manual-assets/01 - Primeros pasos.png" alt="Pantalla inicial de TestTec señalando el menú de navegación, modo seguro, cuadro de texto y botón de envío">
+          <figcaption>Vista principal de TestTec: menú lateral, modo seguro, área para pegar código Java y botón de envío.</figcaption>
+        </figure>
+      </section>
+
+      <section id="funcion">
+        <h2>Compartir una clase</h2>
+        <p>Escribe o pega tu código en el cuadro de la parte inferior (<em>Escribe tu pregunta o comparte una función...</em>) y presiona el botón de enviar. También puedes presionar <code>Enter</code> para enviar y <code>Shift + Enter</code> para pasar a una nueva línea.</p>
+        <p>Puedes compartir una clase completa o solo un método. TestTec reconoce el código Java por su estructura (palabras como <code>class</code>, <code>public</code>, <code>return</code>, llaves y punto y coma).</p>
+        <div class="nota">Si el mensaje no parece código Java, TestTec te pedirá que compartas tu código en lugar de analizarlo.</div>
+        <figure class="laptop">
+          <img src="./manual-assets/02 - Compartir una funcion.png" alt="Ejemplo de clase Java compartida en el chat de TestTec con controles para copiar, editar y reintentar">
+          <figcaption>Código Java enviado en la conversación junto con las acciones de copiar, editar y reintentar.</figcaption>
+        </figure>
+
+        <h3>Selección de pruebas</h3>
+        <p>Después de analizar tu código, TestTec muestra los tipos de prueba como botones. Los marcados con ✓ son los que sugiere. Presiona uno para activarlo o desactivarlo. El botón <code>Ejecutar pruebas</code> indica cuántos tipos hay seleccionados y se desactiva si no hay ninguno.</p>
+
+        <h3>Mientras se ejecuta</h3>
+        <p>Verás el mensaje <em>Generando y ejecutando pruebas…</em> con un contador de segundos. Si necesitas cancelar, presiona <code>Detener</code>. Mientras una ejecución está en curso no puedes crear ni cambiar de conversación.</p>
+      </section>
+
+      <section id="pruebas">
+        <h2>Tipos de prueba</h2>
+        <p>TestTec puede generar siete tipos de prueba. Estas son las sugerencias automáticas según lo que encuentra en tu código:</p>
+        <div class="tabla">
+          <table>
+            <thead>
+              <tr><th>Tipo</th><th>Qué verifica</th><th>Se sugiere cuando tu código tiene</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Positiva</td><td>Que funcione con datos válidos y devuelva lo esperado.</td><td>Siempre</td></tr>
+              <tr><td>Negativa</td><td>Que se comporte bien con datos inválidos o inesperados.</td><td>Siempre</td></tr>
+              <tr><td>Límite</td><td>Los valores en los bordes, como cero, el máximo o una longitud exacta.</td><td>Condiciones (<code>if</code>), comparaciones o <code>.length()</code> / <code>.size()</code></td></tr>
+              <tr><td>Excepción</td><td>Que se lance la excepción correcta en los casos de error.</td><td><code>throw new</code></td></tr>
+              <tr><td>Nulabilidad</td><td>Qué pasa cuando un valor es <code>null</code>.</td><td><code>null</code>, <code>Optional</code> u <code>Objects.requireNonNull</code></td></tr>
+              <tr><td>Estado</td><td>Que los atributos del objeto cambien como deben.</td><td>Asignaciones a atributos (<code>this.x = ...</code>)</td></tr>
+              <tr><td>Concurrencia</td><td>Que funcione con varios hilos a la vez.</td><td><code>synchronized</code>, <code>Atomic</code>, <code>ReentrantLock</code> o <code>volatile</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Son solo sugerencias: puedes agregar o quitar los tipos que quieras antes de ejecutar.</p>
+        <figure class="laptop">
+          <img src="./manual-assets/03 - Tipos de prueba.png" alt="Panel de configuración de pruebas con categorías sugeridas y botón Ejecutar pruebas">
+          <figcaption>Panel de configuración de pruebas debajo del código enviado para ajustar categorías y confirmar la ejecución.</figcaption>
+        </figure>
+      </section>
+
+      <section id="informe">
+        <h2>Leer el informe</h2>
+        <p>Al terminar, TestTec muestra una tabla con una fila por cada tipo de prueba ejecutado:</p>
+        <ul>
+          <li><strong>Tipo de prueba:</strong> la categoría que se probó.</li>
+          <li><strong>Resultado:</strong> <span class="ok">OK</span> si la prueba pasó o <span class="fallo">FALLÓ</span> si no.</li>
+          <li><strong>Detalle:</strong> si pasó, confirma que se ejecutó correctamente. Si falló, muestra el nombre de la prueba y la diferencia entre lo esperado y lo obtenido.</li>
+        </ul>
+        <figure class="laptop">
+          <img src="./manual-assets/05 - Informe de resultados.png" alt="Informe de resultados de TestTec con la tabla de pruebas, su resultado y los botones para exportar">
+          <figcaption>Informe de ejecución con el resultado de cada tipo de prueba y los botones para exportarlo.</figcaption>
+        </figure>
+
+        <h3>Ejemplo de una prueba fallida</h3>
+        <pre><code>expected: &lt;Progra...&gt; but was: &lt;Programa...&gt;</code></pre>
+        <p><code>expected</code> es lo que la prueba esperaba recibir y <code>but was</code> es lo que tu código devolvió realmente. En este ejemplo, el método devolvió una letra más de lo esperada, lo que apunta a revisar cómo se calcula la longitud del texto truncado.</p>
+        <p>Si hay pruebas fallidas, corrige tu código, compártelo de nuevo y vuelve a ejecutar las pruebas.</p>
+      </section>
+
+      <section id="exportar">
+        <h2>Exportar resultados</h2>
+        <p>Debajo de cada informe encontrarás dos botones:</p>
+        <ul>
+          <li><code>Exportar a Markdown</code>: descarga el informe como archivo <code>.md</code>, útil para documentación o repositorios.</li>
+          <li><code>Exportar a PDF</code>: descarga el informe como archivo <code>.pdf</code>, útil para entregar o imprimir.</li>
+        </ul>
+        <p>Cada informe se exporta junto con el código que se probó en esa ejecución.</p>
+      </section>
+
+      <section id="chats">
+        <h2>Chats y proyectos</h2>
+        <p>Abre el menú con el botón de arriba a la izquierda. Desde ahí puedes:</p>
+        <ul>
+          <li><strong>Nueva conversación:</strong> empieza un chat limpio.</li>
+          <li><strong>Buscar:</strong> encuentra mensajes en todos tus chats. Al elegir un resultado se abre esa conversación.</li>
+          <li><strong>Proyectos:</strong> carga una clase de ejemplo en el cuadro de texto para probar TestTec rápidamente.</li>
+          <li><strong>Chats:</strong> historial agrupado por fecha. El botón <code>⋯</code> de cada chat permite renombrarlo o eliminarlo.</li>
+          <li><strong>Configuración:</strong> abre el panel de ajustes.</li>
+        </ul>
+        <p>Tus conversaciones se guardan automáticamente en este navegador y siguen ahí cuando vuelves a abrir TestTec. Cada chat toma el nombre de la clase que compartes, y puedes cambiarlo cuando quieras.</p>
+        <figure class="laptop">
+          <img src="./manual-assets/04 - Chats y proyectos.png" alt="Menú lateral de TestTec con opciones para nueva conversación, búsqueda, proyectos, historial y ayuda">
+          <figcaption>Menú lateral desplegado para gestionar conversaciones, proyectos de ejemplo, historial y ajustes.</figcaption>
+        </figure>
+
+        <h3>Acciones sobre los mensajes</h3>
+        <ul>
+          <li><strong>Copiar:</strong> copia el texto del mensaje.</li>
+          <li><strong>Editar:</strong> devuelve tu mensaje al cuadro de texto para modificarlo. Se eliminan las respuestas que venían después.</li>
+          <li><strong>Reintentar:</strong> vuelve a procesar tu mensaje desde cero.</li>
+        </ul>
+      </section>
+
+      <section id="faq">
+        <h2>Preguntas frecuentes</h2>
+
+        <details>
+          <summary>TestTec dice que no detectó una clase o método</summary>
+          <p>El mensaje no se reconoció como código Java. Asegúrate de pegar el código completo, con su estructura (por ejemplo <code>public class ...</code> o la firma del método con sus llaves).</p>
+        </details>
+
+        <details>
+          <summary>Una prueba aparece como FALLÓ, ¿mi código está mal?</summary>
+          <p>No necesariamente. Compara <code>expected</code> y <code>but was</code> en el detalle: si tu código hace lo que quieres, el comportamiento esperado de la prueba puede no coincidir con tu intención. Si es un error real, corrige el código y vuelve a ejecutar.</p>
+        </details>
+
+        <details>
+          <summary>La ejecución tarda mucho</summary>
+          <p>Mira el contador de segundos. Si no avanza el resultado, presiona <code>Detener</code>, revisa que el código esté completo y vuelve a intentarlo con menos tipos de prueba seleccionados.</p>
+        </details>
+
+        <details>
+          <summary>¿Dónde se guardan mis conversaciones?</summary>
+          <p>En el almacenamiento de tu navegador. Si borras los datos del sitio o usas otro navegador u otro equipo, no verás tu historial.</p>
+        </details>
+
+        <details>
+          <summary>No puedo cambiar de chat ni crear uno nuevo</summary>
+          <p>Hay una ejecución de pruebas en curso. Espera a que termine o presiona <code>Detener</code>.</p>
+        </details>
+
+        <details>
+          <summary>No se pudo copiar un mensaje</summary>
+          <p>Tu navegador bloqueó el acceso al portapapeles. Revisa los permisos del sitio e inténtalo de nuevo.</p>
+        </details>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

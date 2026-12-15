@@ -673,10 +673,11 @@ svg {
 }
 
 .msg__bubble button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  border-radius: 8px;
 
   padding: 8px 14px;
   margin-right: 8px;
@@ -1026,6 +1027,146 @@ aside.testtec-drawer .drawer-meta {
   color: var(--tt-text-secondary);
 }
 
+/* Ayuda (manual de usuario) */
+aside.testtec-drawer .drawer-result--link {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+aside.testtec-drawer .drawer-help-link {
+  display: block;
+  margin-top: 6px;
+  padding: 10px 14px;
+
+  color: #FFFFFF;
+  background: #3B82F6;
+
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.30);
+
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+
+  transition: background .16s ease,
+              transform .16s ease,
+              box-shadow .16s ease;
+}
+
+aside.testtec-drawer .drawer-help-link:hover {
+  background: #4F8FF7;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.42);
+}
+
+aside.testtec-drawer .drawer-help-link:active {
+  transform: translateY(0);
+}
+
+/* Cuadro de diálogo de TestTec */
+.tt-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+
+  display: grid;
+  place-items: center;
+  padding: 24px;
+
+  background: rgba(1, 4, 9, 0.72);
+  backdrop-filter: blur(2px);
+}
+
+.tt-modal {
+  width: 100%;
+  max-width: 420px;
+  padding: 22px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  color: var(--tt-text);
+  background: var(--tt-surface);
+  border: 1px solid var(--tt-border);
+  border-radius: var(--tt-radius-lg);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+}
+
+.tt-modal__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.tt-modal__label {
+  color: var(--tt-text-secondary);
+  font-size: 13px;
+}
+
+.tt-modal__input {
+  width: 100%;
+  padding: 10px 12px;
+
+  color: var(--tt-text);
+  background: var(--tt-bg);
+  border: 1px solid var(--tt-border);
+  border-radius: 8px;
+
+  font-size: 14px;
+  outline: none;
+}
+
+.tt-modal__input:focus {
+  border-color: var(--tt-blue);
+  box-shadow: 0 0 0 3px rgba(47, 129, 247, 0.12);
+}
+
+.tt-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.tt-modal__btn {
+  min-height: 36px;
+  padding: 8px 16px;
+
+  color: var(--tt-text);
+  background: var(--tt-surface-2);
+  border: 1px solid var(--tt-border);
+  border-radius: 8px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  transition: background .16s ease, transform .16s ease;
+}
+
+.tt-modal__btn:hover:not(:disabled) {
+  background: var(--tt-surface-hover);
+}
+
+.tt-modal__btn--primary {
+  color: #FFFFFF;
+  background: #3B82F6;
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.30);
+}
+
+.tt-modal__btn--primary:hover:not(:disabled) {
+  background: #4F8FF7;
+  transform: translateY(-1px);
+}
+
+.tt-modal__btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
 
 /* 16. RESPONSIVE
 ----------------------------------------------------- */
@@ -1042,7 +1183,7 @@ aside.testtec-drawer .drawer-meta {
   }
 
   .testtec-chat {
-    padding: 25px 15px;
+    padding: 64px 15px 110px;
     gap: 21px;
   }
 

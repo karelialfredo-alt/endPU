@@ -135,8 +135,11 @@ public class GeminiTestGeneratorClient implements TestGeneratorClient {
         if (contenido == null || contenido.parts() == null || contenido.parts().isEmpty()) {
             return null;
         }
-        return contenido.parts().get(0).text();
-    }
+         return contenido.parts().stream()
+            .map(Part::text)
+            .filter(java.util.Objects::nonNull)
+            .collect(java.util.stream.Collectors.joining());
+}
 
     // ---- DTOs de transporte para la Generative Language API de Gemini ----
 

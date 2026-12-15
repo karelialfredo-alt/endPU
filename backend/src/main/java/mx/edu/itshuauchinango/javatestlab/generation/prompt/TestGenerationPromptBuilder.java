@@ -25,7 +25,7 @@ public class TestGenerationPromptBuilder {
             Map.entry(TestType.FALSO_POSITIVO, "Casos que verifiquen comportamiento real y específico del código (no asserts triviales como assertTrue(true)), de forma que un defecto en la lógica los haga fallar."),
             Map.entry(TestType.EXCEPCION, "Entradas inválidas que deben lanzar la excepción esperada, usando assertThrows; también validar que entradas válidas NO lancen excepciones inesperadas."),
             Map.entry(TestType.MUTATION, "Un conjunto de casos exhaustivo y con asserts específicos (no solo 'no lanza excepción'), pensado para que un motor de mutation testing (PIT) detecte la mayoría de los mutantes."),
-            Map.entry(TestType.ESTADO, "Si la clase tiene estado interno observable, validar el estado inicial, el estado tras cada operación relevante y el comportamiento ante transiciones inválidas. Si la clase no tiene estado, validar que operaciones repetidas sean consistentes (idempotencia/inmutabilidad)."),
+            Map.entry(TestType.ESTADO, "Si la clase tiene estado interno observable, validar el estado inicial. Escribir un método @Test separado por CADA método público que modifica el estado y comprobar tras la llamada TODOS los getters, incluidos contadores e historiales. Si la especificación dice que una operación exitosa registra algo, verificarlo en cada operación, no solo en una. Validar que las operaciones rechazadas no cambien el estado. Si la clase no tiene estado, validar que operaciones repetidas sean consistentes (idempotencia/inmutabilidad)."),
             Map.entry(TestType.POSITIVA, "Entradas válidas y representativas del uso normal deben producir exactamente los resultados correctos."),
 
             // --- 20 tipos adicionales ---
@@ -54,7 +54,28 @@ public class TestGenerationPromptBuilder {
     public String buildSystemPrompt() {
         return """
                 Eres un generador de pruebas unitarias JUnit 5 para Java 21. Debes producir una
-                clase de prueba por cada tipo solicitado.
+                clase de prueba por cada tipo solicitado. Tu objetivo es DETECTAR DEFECTOS, no
+                lograr que las pruebas pasen. La clase bajo prueba puede contener errores.
+
+                Cómo decidir el resultado esperado (excepto en REGRESION):
+                - Los comentarios y Javadoc de la clase son la especificación. Calcula cada valor
+                  esperado a partir de ellos, NUNCA a partir de lo que hace la implementación.
+                - Si el código contradice la especificación, la prueba DEBE fallar.
+                - Si no hay comentarios, deduce el contrato de los nombres y firmas.
+                - Si la especificación no dice que una entrada inválida lanza excepción, NO exijas
+                  una: espera que la operación la rechace (ej. false) y que el estado no cambie.
+
+                Exigencias por tipo (aplican solo si el tipo fue solicitado):
+                - LIMITE: prueba el valor EXACTO de cada frontera, además del anterior y el siguiente.
+                  Ejemplo: si se puede usar todo un recurso, usa exactamente el total.
+                - EXCEPCION: prueba cada excepción que la especificación exige, también en constructores.
+                - NULABILIDAD: pasa null en cada parámetro de referencia, uno a la vez, y verifica
+                  el valor devuelto y que el estado no haya cambiado.
+                - CONCURRENCIA: usa al menos 200 hilos que arranquen a la vez con CountDownLatch,
+                  con una demanda mayor que el recurso disponible. Verifica el número EXACTO de
+                  operaciones exitosas y el estado final.
+                - ESTADO: ejecuta CADA método que modifica el estado y, después de cada llamada,
+                  verifica TODOS los getters contra lo que exige la especificación.
 
                 Reglas obligatorias para cada clase de prueba:
                 - Debe empezar con "package sandbox;".

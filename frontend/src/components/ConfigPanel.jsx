@@ -84,8 +84,7 @@ export default function ConfigPanel({ onClose }) {
           <h2>Configuración</h2>
 
           <p>
-            TestTec usa Gemini para generar las pruebas. Pega aquí tu propia clave. Se guarda
-            solo en este navegador y se envía al servidor únicamente al ejecutar pruebas.
+           Pega aquí tu propia clave.
             Puedes crear una gratis en{" "}
             <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">
               aistudio.google.com/apikey
@@ -104,8 +103,8 @@ export default function ConfigPanel({ onClose }) {
                 type={mostrar ? "text" : "password"}
                 value={valor}
                 onChange={(e) => setValor(e.target.value)}
-                placeholder="Pega tu clave de Gemini"
-                aria-label="Clave de Gemini"
+                placeholder="Pega tu clave"
+                aria-label="Clave"
                 autoComplete="off"
                 spellCheck={false}
               />

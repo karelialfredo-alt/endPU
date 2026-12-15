@@ -10,10 +10,10 @@ export default function ExportButtons({ informe, code }) {
   return (
     <div className="export-buttons">
       <button type="button" onClick={() => exportarMarkdown(informe, code)}>
-        ⬇ Exportar a Markdown
+        Exportar a Markdown
       </button>
       <button type="button" onClick={() => exportarPdf(informe, code)}>
-        ⬇ Exportar a PDF
+        Exportar a PDF
       </button>
     </div>
   );

@@ -4,6 +4,7 @@ import ReportPanel from "./components/ReportPanel";
 import ExportButtons from "./components/ExportButtons";
 import ConfigPanel from "./components/ConfigPanel";
 import "./App.css";
+import BloqueoPestana from './components/BloqueoPestana';
 
 
 const ALL_TEST_TYPES = [
@@ -68,6 +69,17 @@ public class BufferSeguro {
     }
 }`,
   },
+];
+
+// TEMAS DE LA SECCIÓN DE AYUDA (los id coinciden con las secciones de /manual.html)
+const HELP_TOPICS = [
+  { id: "inicio",   title: "Primeros pasos",        description: "Qué es TestTec y cómo empezar." },
+  { id: "funcion",  title: "Compartir una función", description: "Cómo pegar tu código Java para analizarlo." },
+  { id: "pruebas",  title: "Tipos de prueba",       description: "Positiva, negativa, límite, excepción y más." },
+  { id: "informe",  title: "Leer el informe",       description: "Qué significan OK y FALLÓ y el detalle." },
+  { id: "exportar", title: "Exportar resultados",   description: "Descarga el informe en Markdown o PDF." },
+  { id: "chats",    title: "Chats y proyectos",     description: "Historial, búsqueda y acciones sobre mensajes." },
+  { id: "faq",      title: "Preguntas frecuentes",  description: "Dudas comunes y soluciones." },
 ];
 
 function sugerirPruebas(codigo) {
@@ -210,6 +222,17 @@ function ChatIcon() {
   );
 }
 
+// SVG: ICONO DE AYUDA
+function HelpIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
+      <path d="M12 17h.01" />
+    </svg>
+  );
+}
+
 // SVG: AVATAR DEL ASISTENTE (BOT / CHIP)
 function BotAvatarIcon() {
   return (
@@ -239,6 +262,13 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [inputText, setInputText] = useState("");
   const [configOpen, setConfigOpen] = useState(false);
+
+  // CUADRO PROPIO PARA RENOMBRAR CONVERSACIONES
+  const [renameTarget, setRenameTarget] = useState(null);
+  const [renameValue, setRenameValue] = useState("");
+
+  // ERROR AL COPIAR (el error de ejecución viene de useTestRunner)
+  const [errorCopia, setErrorCopia] = useState("");
 
   const [chats, setChats] = useState(() => {
     try {
@@ -291,6 +321,25 @@ export default function App() {
 
   const [segundos, setSegundos] = useState(0);
   const [copiedMessageId, setCopiedMessageId] = useState(null);
+  
+  // ADVERTENCIA AL CERRAR O RECARGAR MIENTRAS HAY TRABAJO EN CURSO
+const trabajoEnCurso = cargando || Boolean(pendingCode);
+
+useEffect(() => {
+  if (!trabajoEnCurso) return;
+
+  const avisarAntesDeSalir = (e) => {
+    e.preventDefault();
+    e.returnValue = ""; // necesario para que Chrome/Edge muestren el aviso
+  };
+
+  window.addEventListener("beforeunload", avisarAntesDeSalir);
+  return () => window.removeEventListener("beforeunload", avisarAntesDeSalir);
+}, [trabajoEnCurso]);
+
+useEffect(() => {
+  window.testtecDesktop?.avisarTrabajoEnCurso(trabajoEnCurso);
+}, [trabajoEnCurso]);
 
   // Guardar conversaciones y selección activa en el navegador.
   useEffect(() => {
@@ -335,9 +384,17 @@ export default function App() {
   // DESPLAZAMIENTO AUTOMÁTICO AL ÚLTIMO CONTENIDO
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, cargando, errorGeneral]);
+  }, [messages, cargando, errorGeneral, errorCopia]);
+
+  // OCULTAR EL ERROR DE COPIA TRAS UNOS SEGUNDOS
+  useEffect(() => {
+    if (!errorCopia) return;
+    const t = window.setTimeout(() => setErrorCopia(""), 4000);
+    return () => window.clearTimeout(t);
+  }, [errorCopia]);
 
   // SINCRONIZAR CHAT ACTIVO CON SUS MENSAJES Y ÚLTIMO CÓDIGO
+  // Si el usuario renombró el chat (renamed), se respeta su nombre.
   useEffect(() => {
     const classNameMatch = lastCode.match(
       /(?:class|interface|record|enum)\s+([A-Za-z0-9_]+)/
@@ -348,7 +405,11 @@ export default function App() {
         c.id === activeChatId
           ? {
               ...c,
-              title: classNameMatch ? classNameMatch[1] : c.title,
+              title: c.renamed
+                ? c.title
+                : classNameMatch
+                ? classNameMatch[1]
+                : c.title,
               messages,
               lastCode,
             }
@@ -372,7 +433,7 @@ export default function App() {
         setCopiedMessageId((actual) => actual === msg.id ? null : actual);
       }, 1600);
     } catch {
-      setErrorGeneral("No se pudo copiar. Verifica los permisos del navegador.");
+      setErrorCopia("No se pudo copiar. Verifica los permisos del navegador.");
     }
   };
 
@@ -426,19 +487,34 @@ export default function App() {
     setLastCode("");
   };
 
+  // RENOMBRAR: abre el cuadro propio de TestTec
   const handleRenameChat = (chat) => {
-    const nuevoNombre = window.prompt("Nuevo nombre de la conversación:", chat.title);
-    if (nuevoNombre === null || !nuevoNombre.trim()) return;
-    setChats((prev) =>
-      prev.map((item) =>
-        item.id === chat.id ? { ...item, title: nuevoNombre.trim() } : item
-      )
-    );
+    setRenameTarget(chat);
+    setRenameValue(chat.title);
   };
 
-  const handleDeleteChat = (chat) => {
-    if (!window.confirm(`¿Eliminar la conversación "${chat.title}"?`)) return;
+  const closeRename = () => {
+    setRenameTarget(null);
+    setRenameValue("");
+  };
 
+  const handleConfirmRename = (e) => {
+    e.preventDefault();
+    const nombre = renameValue.trim();
+    if (!nombre || !renameTarget) return;
+
+    setChats((prev) =>
+      prev.map((item) =>
+        item.id === renameTarget.id
+          ? { ...item, title: nombre, renamed: true }
+          : item
+      )
+    );
+    closeRename();
+  };
+
+  // ELIMINAR: borra directamente, sin ventana de confirmación del navegador
+  const handleDeleteChat = (chat) => {
     const restantes = chats.filter((item) => item.id !== chat.id);
     if (restantes.length === 0) {
       const nueva = {
@@ -652,7 +728,55 @@ export default function App() {
 
   return (
     <div className="testtec-shell">
-            {configOpen && <ConfigPanel onClose={() => setConfigOpen(false)} />}
+       <BloqueoPestana />
+      {configOpen && <ConfigPanel onClose={() => setConfigOpen(false)} />}
+
+      {/* CUADRO PARA RENOMBRAR CONVERSACIÓN */}
+      {renameTarget && (
+        <div className="tt-modal-backdrop" onClick={closeRename}>
+          <form
+            className="tt-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="rename-title"
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={handleConfirmRename}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") closeRename();
+            }}
+          >
+            <h2 id="rename-title" className="tt-modal__title">TestTec</h2>
+
+            <label className="tt-modal__label" htmlFor="rename-input">
+              Nuevo nombre de la conversación:
+            </label>
+            <input
+              id="rename-input"
+              className="tt-modal__input"
+              type="text"
+              value={renameValue}
+              onChange={(e) => setRenameValue(e.target.value)}
+              onFocus={(e) => e.target.select()}
+              maxLength={60}
+              autoFocus
+            />
+
+            <div className="tt-modal__actions">
+              <button type="button" className="tt-modal__btn" onClick={closeRename}>
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="tt-modal__btn tt-modal__btn--primary"
+                disabled={!renameValue.trim()}
+              >
+                Aceptar
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
       <style>{`
         .drawer-chat-row {
           display: flex;
@@ -767,6 +891,8 @@ export default function App() {
           TestTec
         </div>
 
+      
+
       </header>
 
       {/* MENÚ LATERAL */}
@@ -834,7 +960,7 @@ export default function App() {
                 <ChatIcon />
                 <span>Chats</span>
               </button>
-              
+
               <button
                 type="button"
                 className="drawer-item"
@@ -849,9 +975,51 @@ export default function App() {
                 </svg>
                 <span>Configuración</span>
               </button>
+
+              <button
+                type="button"
+                className={`drawer-item ${
+                  drawerSection === "help" ? "drawer-item--active" : ""
+                }`}
+                onClick={() => setDrawerSection("help")}
+              >
+                <HelpIcon />
+                <span>Ayuda</span>
+              </button>
             </nav>
 
             <div className="drawer-content">
+              {/* AYUDA */}
+              {drawerSection === "help" && (
+                <>
+                  <p className="drawer-group-label">Manual de usuario</p>
+
+                  {HELP_TOPICS.map((topic) => (
+                    <a
+                      key={topic.id}
+                      className="drawer-result drawer-result--link"
+                      href={`./manual.html#${topic.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span className="drawer-result-title">{topic.title}</span>
+                      <span className="drawer-result-snippet">
+                        {topic.description}
+                      </span>
+                    </a>
+                  ))}
+
+                  <a
+                    className="drawer-help-link"
+                    href="./manual.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Abrir manual completo
+                  </a>
+                </>
+              )}
+
               {/* BUSCAR */}
               {drawerSection === "search" && (
                 <>
@@ -928,7 +1096,15 @@ export default function App() {
                             ⋯
                           </summary>
                           <div className="chat-options__menu">
-                            <button type="button" onClick={() => handleRenameChat(chat)}>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.currentTarget
+                                  .closest("details")
+                                  ?.removeAttribute("open");
+                                handleRenameChat(chat);
+                              }}
+                            >
                               Renombrar
                             </button>
                             <button
@@ -1135,21 +1311,20 @@ export default function App() {
               >
                 PROCESANDO · {segundos}s
               </p>
-               <button
-  type="button"
-  className="btn-stop"
-  onClick={detener}
->
-  Detener
-</button>
+              <button
+                type="button"
+                className="btn-stop"
+                onClick={detener}
+              >
+                Detener
+              </button>
             </div>
-           
 
           </div>
         )}
 
-        {/* ERROR GENERAL */}
-        {errorGeneral && (
+        {/* ERROR GENERAL (ejecución o copia) */}
+        {(errorGeneral || errorCopia) && (
           <div className="msg msg--assistant">
 
             <div className="msg__avatar msg__avatar--bot" aria-hidden="true">
@@ -1157,7 +1332,7 @@ export default function App() {
             </div>
 
             <div className="msg__bubble msg__bubble--error">
-              {errorGeneral}
+              {errorGeneral || errorCopia}
             </div>
 
           </div>
