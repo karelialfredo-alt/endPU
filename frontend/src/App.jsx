@@ -15,6 +15,7 @@ const ALL_TEST_TYPES = [
   { code: "NULABILIDAD", label: "Nulabilidad" },
   { code: "ESTADO", label: "Estado" },
   { code: "CONCURRENCIA", label: "Concurrencia" },
+  { code: "REGRESION", label: "Regresión" },
 ];
 
 const WELCOME_MESSAGE = {
@@ -709,7 +710,8 @@ useEffect(() => {
     setPendingCode("");
     setActiveSuggestionId(null);
 
-    await ejecutar(codeToRun, testsToRun);
+    // lastCode es la versión anterior: la prueba de Regresión las compara.
+    await ejecutar(codeToRun, testsToRun, lastCode);
   };
 
   // BÚSQUEDA EN TODOS LOS CHATS

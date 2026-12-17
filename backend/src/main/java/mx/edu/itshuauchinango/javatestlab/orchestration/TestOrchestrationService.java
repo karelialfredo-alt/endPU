@@ -11,6 +11,7 @@ import mx.edu.itshuauchinango.javatestlab.web.dto.TestResultResponse;
 import mx.edu.itshuauchinango.javatestlab.web.dto.TestType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -23,13 +24,12 @@ import java.util.Map;
  * Coordina el flujo completo de POST /api/tests/run:
  *
  * 1) Valida que el código del usuario compile (JavaCompilationService).
- * 2) Genera, en una sola llamada a Gemini, las clases de prueba de todos los tipos
- *    seleccionados (GeminiTestGeneratorClient).
- * 3) Delega la ejecución de cada tipo a su Strategy correspondiente (patrón Strategy) y
+ * 2) Ejecuta el lazo adaptativo MAPE-K (Monitor, Analyze, Plan, Execute, Knowledge)
+ *    apoyado en análisis AST (JavaParser) cuando aplica.
+ * 3) Genera, en una sola llamada a Gemini, las clases de prueba de todos los tipos
+ *    seleccionados (TestGeneratorClient), inyectando el contexto adaptativo del plan.
+ * 4) Delega la ejecución de cada tipo a su Strategy correspondiente (patrón Strategy) y
  *    traduce el resultado a la fila del informe que espera el frontend.
- *
- * El orquestador solo conoce la interfaz TestStrategy: agregar un tipo de prueba nuevo no
- * requiere modificar esta clase, solo registrar una nueva implementación como @Component.
  */
 @Service
 public class TestOrchestrationService {
@@ -39,19 +39,35 @@ public class TestOrchestrationService {
     private final JavaCompilationService compilationService;
     private final TestGeneratorClient generatorClient;
     private final Map<TestType, TestStrategy> strategiesPorTipo;
+    private final MapeKLoopService mapeKLoopService;
 
     public TestOrchestrationService(JavaCompilationService compilationService,
-        TestGeneratorClient generatorClient,
-        List<TestStrategy> strategies) {
+                                  TestGeneratorClient generatorClient,
+                                  List<TestStrategy> strategies) {
+        this(compilationService, generatorClient, strategies, new MapeKLoopService(new AstChangeDetector()));
+    }
+
+    @Autowired
+    public TestOrchestrationService(JavaCompilationService compilationService,
+                                  TestGeneratorClient generatorClient,
+                                  List<TestStrategy> strategies,
+                                  MapeKLoopService mapeKLoopService) {
         this.compilationService = compilationService;
         this.generatorClient = generatorClient;
         this.strategiesPorTipo = new EnumMap<>(TestType.class);
         for (TestStrategy strategy : strategies) {
             this.strategiesPorTipo.put(strategy.getType(), strategy);
         }
+        this.mapeKLoopService = mapeKLoopService != null
+                ? mapeKLoopService
+                : new MapeKLoopService(new AstChangeDetector());
     }
 
     public List<TestResultResponse> run(String userCode, List<String> testTypeNames) {
+        return run(userCode, testTypeNames, null);
+    }
+
+    public List<TestResultResponse> run(String userCode, List<String> testTypeNames, String previousCode) {
         List<TestType> tiposSolicitados = parseTipos(testTypeNames);
 
         CompilationResult compilationResult = compilationService.compile(userCode);
@@ -60,19 +76,80 @@ public class TestOrchestrationService {
                     "El código no compila:\n" + compilationResult.diagnosticsText());
         }
 
+        String className = compilationResult.className();
+
+        // M (Monitor) + A (Analyze) + P (Plan)
+        boolean tieneVersionAnterior = mapeKLoopService.monitorHasPreviousVersion(previousCode, userCode)
+                && esLaMismaClase(previousCode, className);
+        AstChangeDetector.AstDiffResult diffResult = mapeKLoopService.analyze(previousCode, userCode);
+        MapeKLoopService.PlanDecision plan = mapeKLoopService.plan(
+                className, tieneVersionAnterior, diffResult, tiposSolicitados);
+
+        if (diffResult.parseable() && diffResult.hasChanges()) {
+            log.debug("Análisis AST para {}: {}", className, diffResult.summary());
+        }
+
         GeneratedTestSuite suite;
         try {
-            suite = generatorClient.generate(userCode, compilationResult.className(), tiposSolicitados);
+            suite = generatorClient.generate(
+                    userCode,
+                    className,
+                    tiposSolicitados,
+                    plan.knowledgeContextPrompt());
         } catch (TestGenerationException e) {
             log.warn("Falló la generación de pruebas con Gemini: {}", e.getMessage());
             return filaDeErrorParaTodos(tiposSolicitados, e.getMessage());
         }
 
-        List<TestResultResponse> informe = new ArrayList<>();
-        for (TestType tipo : tiposSolicitados) {
-            informe.add(ejecutarUno(tipo, userCode, compilationResult.className(), suite));
-        }
+        // E (Execute)
+        List<TestResultResponse> informe = mapeKLoopService.execute(plan, activePlan -> {
+            List<TestResultResponse> filas = new ArrayList<>();
+            for (TestType tipo : tiposSolicitados) {
+                filas.add(tipo == TestType.REGRESION && activePlan.differentialRegressionEnabled()
+                        ? compararVersiones(previousCode, userCode, className)
+                        : ejecutarUno(tipo, userCode, className, suite));
+            }
+            return filas;
+        });
+
+        // K (Knowledge)
+        mapeKLoopService.updateKnowledge(className, diffResult, informe);
         return informe;
+    }
+
+    private boolean esLaMismaClase(String anterior, String className) {
+        CompilationResult previa = compilationService.compile(anterior);
+        return previa.success() && className.equals(previa.className());
+    }
+
+    /**
+     * Oráculo diferencial: las pruebas se generan a partir de la versión ANTERIOR, deben
+     * pasar contra ella y después se ejecutan contra la versión nueva. Una falla en la
+     * nueva señala un cambio de comportamiento (no distingue si fue intencional).
+     */
+    private TestResultResponse compararVersiones(String anterior, String nueva, String className) {
+        String tipo = TestType.REGRESION.name();
+
+        GeneratedTestSuite suite;
+        try {
+            suite = generatorClient.generate(anterior, className, List.of(TestType.REGRESION));
+        } catch (TestGenerationException e) {
+            return TestResultResponse.error(tipo, e.getMessage());
+        }
+
+        TestResultResponse enAnterior = ejecutarUno(TestType.REGRESION, anterior, className, suite);
+        if (!"OK".equals(enAnterior.status())) {
+            return TestResultResponse.error(tipo,
+                    "Las pruebas generadas no pasan con la versión anterior; vuelve a ejecutar. "
+                            + enAnterior.explanation());
+        }
+
+        TestResultResponse enNueva = ejecutarUno(TestType.REGRESION, nueva, className, suite);
+        if ("FAILED".equals(enNueva.status())) {
+            return TestResultResponse.failed(tipo,
+                    "Cambio de comportamiento respecto a la versión anterior: " + enNueva.explanation());
+        }
+        return enNueva;
     }
 
     private TestResultResponse ejecutarUno(TestType tipo, String userCode, String className, GeneratedTestSuite suite) {

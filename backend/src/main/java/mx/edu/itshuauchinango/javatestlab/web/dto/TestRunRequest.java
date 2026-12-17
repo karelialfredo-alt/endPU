@@ -15,6 +15,7 @@ import java.util.List;
  */
 public record TestRunRequest(
         @NotBlank(message = "El código no puede estar vacío") String code,
-        @NotEmpty(message = "Debe seleccionar al menos un tipo de prueba") List<String> tests
+        @NotEmpty(message = "Debe seleccionar al menos un tipo de prueba") List<String> tests,
+        String previousCode
 ) {
 }

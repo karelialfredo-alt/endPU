@@ -68,12 +68,12 @@ class TestOrchestrationServiceTest {
             assertThat(fila.status()).isEqualTo("ERROR");
             assertThat(fila.explanation()).contains("error de sintaxis en línea 3");
         });
-        verify(generatorClient, never()).generate(any(), any(), anyList());
+        verify(generatorClient, never()).generate(any(), any(), anyList(), any());
     }
 
     @Test
     void devuelveFilaDeErrorParaTodosLosTiposSiFallaLaGeneracion() {
-        when(generatorClient.generate(any(), any(), anyList()))
+        when(generatorClient.generate(any(), any(), anyList(), any()))
                 .thenThrow(new TestGenerationException("No hay una clave de Gemini configurada"));
 
         List<TestResultResponse> informe = servicio(List.of())
@@ -98,7 +98,7 @@ class TestOrchestrationServiceTest {
     @Test
     void parseaLosTiposSinImportarMayusculasNiEspaciosSobrantes() {
         var suite = new GeneratedTestSuite(Map.of(TestType.POSITIVA, claseGenerada("FooTest")));
-        when(generatorClient.generate(any(), any(), anyList())).thenReturn(suite);
+        when(generatorClient.generate(any(), any(), anyList(), any())).thenReturn(suite);
         TestStrategy strategy = strategyQueDevuelve(TestType.POSITIVA, TestOutcome.ok());
 
         List<TestResultResponse> informe = servicio(List.of(strategy))
@@ -112,7 +112,7 @@ class TestOrchestrationServiceTest {
     @Test
     void mapeaElOutcomeOkDeLaStrategyAUnaFilaOk() {
         var suite = new GeneratedTestSuite(Map.of(TestType.POSITIVA, claseGenerada("FooTest")));
-        when(generatorClient.generate(any(), any(), anyList())).thenReturn(suite);
+        when(generatorClient.generate(any(), any(), anyList(), any())).thenReturn(suite);
         TestStrategy strategy = strategyQueDevuelve(TestType.POSITIVA, TestOutcome.ok());
 
         List<TestResultResponse> informe = servicio(List.of(strategy)).run("public class Foo {}", List.of("POSITIVA"));
@@ -123,7 +123,7 @@ class TestOrchestrationServiceTest {
     @Test
     void mapeaElOutcomeFailedDeLaStrategyAUnaFilaFailedConLaExplicacion() {
         var suite = new GeneratedTestSuite(Map.of(TestType.LIMITE, claseGenerada("FooTest")));
-        when(generatorClient.generate(any(), any(), anyList())).thenReturn(suite);
+        when(generatorClient.generate(any(), any(), anyList(), any())).thenReturn(suite);
         TestStrategy strategy = strategyQueDevuelve(TestType.LIMITE,
                 TestOutcome.failed("expected: <100> but was: <99>"));
 
@@ -136,7 +136,7 @@ class TestOrchestrationServiceTest {
     @Test
     void mapeaElOutcomeErrorDeLaStrategyAUnaFilaErrorConLaExplicacion() {
         var suite = new GeneratedTestSuite(Map.of(TestType.MUTATION, claseGenerada("FooTest")));
-        when(generatorClient.generate(any(), any(), anyList())).thenReturn(suite);
+        when(generatorClient.generate(any(), any(), anyList(), any())).thenReturn(suite);
         TestStrategy strategy = strategyQueDevuelve(TestType.MUTATION,
                 TestOutcome.error("Se agotó el tiempo límite de mutation test (180 s)."));
 
@@ -149,7 +149,7 @@ class TestOrchestrationServiceTest {
     @Test
     void devuelveErrorSiNoHayEstrategiaRegistradaParaElTipoSolicitado() {
         var suite = new GeneratedTestSuite(Map.of(TestType.ESTADO, claseGenerada("FooTest")));
-        when(generatorClient.generate(any(), any(), anyList())).thenReturn(suite);
+        when(generatorClient.generate(any(), any(), anyList(), any())).thenReturn(suite);
         // Ninguna estrategia registrada para ESTADO (lista vacía).
 
         List<TestResultResponse> informe = servicio(List.of()).run("public class Foo {}", List.of("ESTADO"));
@@ -163,7 +163,7 @@ class TestOrchestrationServiceTest {
     void devuelveErrorSiElModeloNoGeneroClaseParaUnTipoSolicitado() {
         // La suite generada no incluye CAJA_GRIS, aunque se pidió.
         var suite = new GeneratedTestSuite(new EnumMap<>(Map.of(TestType.POSITIVA, claseGenerada("FooTest"))));
-        when(generatorClient.generate(any(), any(), anyList())).thenReturn(suite);
+        when(generatorClient.generate(any(), any(), anyList(), any())).thenReturn(suite);
         TestStrategy strategyPositiva = strategyQueDevuelve(TestType.POSITIVA, TestOutcome.ok());
         TestStrategy strategyCajaGris = mock(TestStrategy.class);
         when(strategyCajaGris.getType()).thenReturn(TestType.CAJA_GRIS);
@@ -183,14 +183,14 @@ class TestOrchestrationServiceTest {
         var suite = new GeneratedTestSuite(Map.of(
                 TestType.POSITIVA, claseGenerada("PositivaTest"),
                 TestType.LIMITE, claseGenerada("LimiteTest")));
-        when(generatorClient.generate(any(), any(), anyList())).thenReturn(suite);
+        when(generatorClient.generate(any(), any(), anyList(), any())).thenReturn(suite);
         TestStrategy positiva = strategyQueDevuelve(TestType.POSITIVA, TestOutcome.ok());
         TestStrategy limite = strategyQueDevuelve(TestType.LIMITE, TestOutcome.failed("no coincide"));
 
         List<TestResultResponse> informe = servicio(List.of(positiva, limite))
                 .run("public class Foo {}", List.of("LIMITE", "POSITIVA"));
 
-        assertThat(informe).extracting(TestResultResponse::type).containsExactly("LIMITE", "POSITIVA"); 
+        assertThat(informe).extracting(TestResultResponse::type).containsExactly("LIMITE", "POSITIVA");
         assertThat(informe.get(0).status()).isEqualTo("FAILED");
         assertThat(informe.get(1).status()).isEqualTo("OK");
     }
@@ -199,11 +199,15 @@ class TestOrchestrationServiceTest {
     void pasaElNombreDeClaseDetectadoPorLaCompilacionAlGenerador() {
         when(compilationService.compile(any())).thenReturn(CompilationResult.success("Calculadora"));
         var suite = new GeneratedTestSuite(Map.of(TestType.POSITIVA, claseGenerada("CalculadoraTest")));
-        when(generatorClient.generate(any(), eq("Calculadora"), anyList())).thenReturn(suite);
+        when(generatorClient.generate(any(), eq("Calculadora"), anyList(), any())).thenReturn(suite);
         TestStrategy strategy = strategyQueDevuelve(TestType.POSITIVA, TestOutcome.ok());
 
         servicio(List.of(strategy)).run("public class Calculadora {}", List.of("POSITIVA"));
 
-        verify(generatorClient).generate("public class Calculadora {}", "Calculadora", List.of(TestType.POSITIVA));
+        verify(generatorClient).generate(
+                eq("public class Calculadora {}"),
+                eq("Calculadora"),
+                eq(List.of(TestType.POSITIVA)),
+                any());
     }
 }

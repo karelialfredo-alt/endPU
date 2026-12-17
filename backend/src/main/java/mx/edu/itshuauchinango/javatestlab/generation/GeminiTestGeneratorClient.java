@@ -83,6 +83,14 @@ public class GeminiTestGeneratorClient implements TestGeneratorClient {
 
     @Override
     public GeneratedTestSuite generate(String userCode, String userClassName, List<TestType> requestedTypes) {
+        return generate(userCode, userClassName, requestedTypes, null);
+    }
+
+    @Override
+    public GeneratedTestSuite generate(String userCode,
+                                         String userClassName,
+                                         List<TestType> requestedTypes,
+                                         String adaptiveContext) {
         String clave = GeminiKeyContext.get();
         if (clave == null || clave.isBlank()) {
             clave = appProperties.gemini().apiKey();
@@ -94,10 +102,13 @@ public class GeminiTestGeneratorClient implements TestGeneratorClient {
         }
         final String claveFinal = clave;
 
+        String userPrompt = (adaptiveContext == null || adaptiveContext.isBlank())
+                ? promptBuilder.buildUserPrompt(userCode, userClassName, requestedTypes)
+                : promptBuilder.buildUserPrompt(userCode, userClassName, requestedTypes, adaptiveContext);
+
         var request = new GenerateContentRequest(
                 new Content(null, List.of(new Part(promptBuilder.buildSystemPrompt()))),
-                List.of(new Content("user", List.of(
-                        new Part(promptBuilder.buildUserPrompt(userCode, userClassName, requestedTypes))))),
+                List.of(new Content("user", List.of(new Part(userPrompt)))),
                 new GenerationConfig(0.2)
         );
 
@@ -135,11 +146,11 @@ public class GeminiTestGeneratorClient implements TestGeneratorClient {
         if (contenido == null || contenido.parts() == null || contenido.parts().isEmpty()) {
             return null;
         }
-         return contenido.parts().stream()
-            .map(Part::text)
-            .filter(java.util.Objects::nonNull)
-            .collect(java.util.stream.Collectors.joining());
-}
+        return contenido.parts().stream()
+                .map(Part::text)
+                .filter(java.util.Objects::nonNull)
+                .collect(java.util.stream.Collectors.joining());
+    }
 
     // ---- DTOs de transporte para la Generative Language API de Gemini ----
 

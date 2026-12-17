@@ -25,6 +25,6 @@ public class TestRunController {
 
     @PostMapping("/api/tests/run")
     public List<TestResultResponse> run(@Valid @RequestBody TestRunRequest request) {
-        return orchestrationService.run(request.code(), request.tests());
+        return orchestrationService.run(request.code(), request.tests(), request.previousCode());
     }
 }

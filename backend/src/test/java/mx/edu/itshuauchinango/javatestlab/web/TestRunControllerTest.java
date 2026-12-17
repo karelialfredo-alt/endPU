@@ -3,6 +3,7 @@ package mx.edu.itshuauchinango.javatestlab.web;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import mx.edu.itshuauchinango.javatestlab.orchestration.TestOrchestrationService;
 import mx.edu.itshuauchinango.javatestlab.web.dto.TestResultResponse;
+import mx.edu.itshuauchinango.javatestlab.web.dto.TestRunRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
@@ -42,13 +43,13 @@ class TestRunControllerTest {
 
     @Test
     void devuelveElInformeQueProduceElOrquestador() throws Exception {
-        when(orchestrationService.run(anyString(), anyList()))
+        when(orchestrationService.run(anyString(), anyList(), org.mockito.ArgumentMatchers.any()))
                 .thenReturn(List.of(
                         TestResultResponse.ok("POSITIVA"),
                         TestResultResponse.failed("LIMITE", "Se esperaba 5 y se obtuvo 4")));
 
-        String body = objectMapper.writeValueAsString(new mx.edu.itshuauchinango.javatestlab.web.dto.TestRunRequest(
-                "public class Foo {}", List.of("POSITIVA", "LIMITE")));
+        String body = objectMapper.writeValueAsString(new TestRunRequest(
+                "public class Foo {}", List.of("POSITIVA", "LIMITE"), null));
 
         mockMvc.perform(post("/api/tests/run").contentType("application/json").content(body))
                 .andExpect(status().isOk())

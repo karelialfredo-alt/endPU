@@ -9,7 +9,7 @@ export function useTestRunner() {
 
   const controllerRef = useRef(null);
 
-  const ejecutar = useCallback(async (code, tests) => {
+  const ejecutar = useCallback(async (code, tests, previousCode) => {
     if (controllerRef.current) return null;
 
     const controller = new AbortController();
@@ -22,6 +22,7 @@ export function useTestRunner() {
     try {
       const resultado = await runTests(code, tests, {
         signal: controller.signal,
+        previousCode,
       });
 
       if (controller.signal.aborted) return null;

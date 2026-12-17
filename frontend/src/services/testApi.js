@@ -22,7 +22,7 @@ export async function runTests(code, tests, options = {}) {
   const response = await fetch(`${API_URL}/api/tests/run`, {
     method: "POST",
     headers,
-    body: JSON.stringify({ code, tests }),
+    body: JSON.stringify({ code, tests, previousCode: options.previousCode }),
     signal: options.signal,
   });
 

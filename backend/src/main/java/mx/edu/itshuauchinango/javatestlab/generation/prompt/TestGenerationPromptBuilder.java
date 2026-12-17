@@ -11,7 +11,6 @@ import java.util.Map;
  * generar las clases JUnit 5 de todos los tipos de prueba seleccionados. Mantener el texto
  * de cada definición aquí, en un solo lugar, evita que el criterio de "qué es una prueba de
  * límite / caja gris / etc." se desincronice entre el prompt y el resto del código.
- *
  */
 @Component
 public class TestGenerationPromptBuilder {
@@ -121,6 +120,20 @@ public class TestGenerationPromptBuilder {
         }
 
         return sb.toString();
+    }
+
+    public String buildUserPrompt(String userCode,
+                                  String userClassName,
+                                  List<TestType> requestedTypes,
+                                  String adaptiveContext) {
+        String basePrompt = buildUserPrompt(userCode, userClassName, requestedTypes);
+        if (adaptiveContext == null || adaptiveContext.isBlank()) {
+            return basePrompt;
+        }
+        return basePrompt
+                + "\nContexto adaptativo (AST / MAPE-K):\n"
+                + adaptiveContext.strip()
+                + "\n";
     }
 
     /**
